@@ -1,0 +1,22 @@
+# Copilot Instructions
+
+-   **App overview**: Expo Router (SDK 52) React Native app for property browsing backed by Appwrite auth; most screens live under `app/` with file-based routing.
+-   **Entry point**: `app/_layout.tsx` loads custom Rubik fonts, gates rendering until `SplashScreen.hideAsync()` triggers, and wraps the tree in `GlobalProvider`; add providers here if new global state is needed.
+-   **Global auth state**: `lib/global-provider.tsx` fetches the current Appwrite account via `useAppwrite`; anything that needs user info should call `useGlobalContext()` inside the provider hierarchy only.
+-   **Auth flow**: `lib/appwrite.ts` handles Google OAuth using Expo WebBrowser; on success call `refetch()` from the global context to refresh `user`; on logout do the same.
+-   **Networking convention**: Use the generic `useAppwrite` hook for Appwrite calls; its `fn` receives a params object and errors surface through `Alert`; provide default params when calling `refetch(newParams)` to avoid TypeScript complaints.
+-   **Routing patterns**: Protected content sits under `app/(root)`; `app/(root)/_layout.tsx` redirects unauthenticated users to `/sign-in`; tabs live in `app/(root)/(tabs)` and use `Tabs.Screen`; stick to these segments for new routes.
+-   **Dynamic routes**: Property detail view is scaffolded in `app/(root)/properties/[id].tsx` and expects an `id` param from navigation (`router.push({ pathname: '/(root)/properties/[id]', params: { id } })`).
+-   **Navigation helpers**: Prefer `useRouter`/`useLocalSearchParams` from `expo-router`; if you update `Search`, wire its `debouncedSearch` to `setParams` (currently unused) to sync query params across screens.
+-   **UI building blocks**: Cards (`components/Card.tsx`) and `Search.tsx` showcase the expected styling and layout approach; reuse these patterns when adding listings or filters.
+-   **Design system**: Styling relies on NativeWind with Tailwind classes; custom theme tokens (fonts, colors) are defined in `tailwind.config.js`; keep new classes compatible with the existing palette (e.g., `text-black-300`, `bg-accent-100`).
+-   **Global styles**: Tailwind directives live in `app/global.css` and are fed to Metro through `metro.config.js`; do not remove the import from `app/_layout.tsx`.
+-   **Assets**: Images/icons are centralized in `constants/images.ts` and `constants/icons.ts` with type declarations in `image.d.tsx`; add new assets there to keep imports ergonomic.
+-   **Static data fixtures**: Temporary property and settings data live in `constants/data.ts`; update or replace with real Appwrite queries before shipping features.
+-   **TypeScript setup**: Paths alias `@/*` to project root via `tsconfig.json`; ensure generated files respect `strict` mode and use the alias for cross-module imports.
+-   **Environment**: Appwrite credentials must exist in `.env` with keys `EXPO_PUBLIC_*`; these are read at runtime through `process.env`; remind contributors to run Expo with the env file loaded.
+-   **Running locally**: Install deps with `npm install`, then use `npm run start` (aka `expo start`) for Metro; `npm run android|ios|web` launch platform targets.
+-   **Testing & linting**: Jest is configured through `jest-expo`; run `npm test` for unit tests (none included yet) and `npm run lint` for Expo linting.
+-   **Platform quirks**: Because `react-native-appwrite` depends on web auth, ensure deep linking (`Linking.createURL('/')`) stays in sync with Expo `app.json` scheme if modified.
+-   **When adding features**: Gate screens that require auth under `app/(root)` so the redirect logic applies, and always expose loading/error states via `useAppwrite` to surface alerts consistently.
+-   **Deployment**: No automated pipeline is configured; deliverables are Expo-managed—document any extra build steps if you introduce them.
